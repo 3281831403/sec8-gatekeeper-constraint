@@ -10,12 +10,15 @@ from gkp import (
     parse_constraint,
 )
 
+# MIG-58: template names follow the lowercase name rule
+# ([a-z0-9-_.], no leading/trailing separator), so the legacy
+# CamelCase catalog identifiers are written in the aligned form.
 TEMPLATES = {
-    "K8sAllowedRepo": {
+    "k8s-allowed-repo": {
         "params": [{"param": "allowed", "type": "list"}],
         "rule": {"field": "spec.repos", "op": "subset", "param": "allowed"},
     },
-    "K8sMaxReplicas": {
+    "k8s-max-replicas": {
         "params": [{"param": "limit", "type": "int"}],
         "rule": {"field": "spec.replicas", "op": "max", "param": "limit"},
     },
@@ -26,7 +29,7 @@ def _constraint(**over):
     raw = {
         "apiVersion": "gkp/1",
         "constraint": "allow-repos",
-        "template": "K8sAllowedRepo",
+        "template": "k8s-allowed-repo",
         "enforcementAction": "deny",
         "match": {"kinds": ["Pod"], "namespaces": ["prod"]},
         "parameters": {"allowed": ["a", "b"]},
@@ -53,7 +56,7 @@ def test_public_unknown_template_is_rejected() -> None:
 
 
 def test_public_integer_parameters_reject_booleans() -> None:
-    raw = _constraint(template="K8sMaxReplicas", parameters={"limit": True})
+    raw = _constraint(template="k8s-max-replicas", parameters={"limit": True})
     assert parse_constraint(raw, TEMPLATES) is None
 
 
